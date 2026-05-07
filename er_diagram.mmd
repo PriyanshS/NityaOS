@@ -1,0 +1,155 @@
+%%{
+  init: {
+    "theme": "base",
+    "themeVariables": {
+      "primaryColor":        "#0f172a",
+      "primaryTextColor":    "#f1f5f9",
+      "primaryBorderColor":  "#00d4ff",
+      "lineColor":           "#475569",
+      "secondaryColor":      "#0a0f1e",
+      "tertiaryColor":       "#0a0f1e",
+      "edgeLabelBackground": "#0a0f1e",
+      "background":          "#030712",
+      "fontSize":            "14px",
+      "fontFamily":          "Outfit, ui-sans-serif, sans-serif"
+    }
+  }
+}%%
+
+erDiagram
+
+  %% ─────────────────────────────────────────────
+  %%  ENTITIES & ATTRIBUTES
+  %% ─────────────────────────────────────────────
+
+  DEPARTMENT {
+    int      id           PK  "Auto-increment primary key"
+    string   name             "Unique department name (VARCHAR 100)"
+    string   description      "Short description (VARCHAR 255)"
+    int      bed_capacity     "Total beds available"
+    int      occupied_beds    "Beds currently in use"
+    datetime created_at       "Timestamp of creation"
+  }
+
+  PATIENT {
+    int      id           PK  "Auto-increment primary key"
+    string   name             "Full name (VARCHAR 100, NOT NULL)"
+    string   gender           "Male / Female / Other"
+    int      age              "Age in years"
+    string   phone            "Contact number (VARCHAR 15)"
+    string   email            "Email address (VARCHAR 100)"
+    text     address          "Full postal address"
+    string   blood_group      "ABO+Rh group (VARCHAR 5)"
+    datetime created_at       "Registration timestamp"
+  }
+
+  DOCTOR {
+    int      id           PK  "Auto-increment primary key"
+    string   name             "Full name (VARCHAR 100, NOT NULL)"
+    string   gender           "Male / Female / Other"
+    int      age              "Age in years"
+    string   phone            "Contact number (VARCHAR 15)"
+    string   email            "Email address (VARCHAR 100)"
+    string   specialist       "Medical specialisation (VARCHAR 100)"
+    int      experience       "Years of experience"
+    int      department_id FK "References DEPARTMENT(id)"
+    string   status           "active / inactive"
+    datetime created_at       "Record creation timestamp"
+  }
+
+  NURSE {
+    int      id           PK  "Auto-increment primary key"
+    string   name             "Full name (VARCHAR 100, NOT NULL)"
+    string   gender           "Male / Female / Other"
+    int      age              "Age in years"
+    string   phone            "Contact number (VARCHAR 15)"
+    int      department_id FK "References DEPARTMENT(id)"
+    string   shift            "Morning / Evening / Night"
+    string   status           "active / inactive"
+    datetime created_at       "Record creation timestamp"
+  }
+
+  MEDICAL_RECORD {
+    int      id           PK  "Auto-increment primary key"
+    int      patient_id   FK  "References PATIENT(id)"
+    int      doctor_id    FK  "References DOCTOR(id)"
+    string   care_level       "OPD | IPD | Pathology | Scans"
+    text     diagnosis        "Primary clinical diagnosis"
+    text     medicine         "Prescribed medications"
+    text     prescription     "Detailed prescription notes"
+    date     visit_date       "Date of visit / admission"
+    string   status           "active / completed"
+    datetime created_at       "Record creation timestamp"
+  }
+
+  BILL {
+    int      id               PK  "Auto-increment primary key"
+    int      patient_id       FK  "References PATIENT(id)"
+    int      record_id        FK  "References MEDICAL_RECORD(id)"
+    float    consultation_fee     "Doctor consultation charge"
+    float    medicine_cost        "Pharmacy / medicine charge"
+    float    procedure_cost       "Surgery / procedure charge"
+    float    room_charges         "Ward / room daily charge"
+    float    lab_charges          "Pathology / scan lab charge"
+    float    total_amount         "Sum of all charges (trigger-computed)"
+    float    paid_amount          "Amount paid so far"
+    string   status               "pending | partial | paid"
+    datetime created_at           "Bill generation timestamp"
+  }
+
+  USER {
+    int      id              PK  "Auto-increment primary key"
+    string   username            "Unique login handle (VARCHAR 50)"
+    string   email               "Unique email (VARCHAR 100)"
+    string   hashed_password     "bcrypt hash (VARCHAR 255)"
+    string   role                "admin | doctor | nurse | patient"
+    string   name                "Display name (VARCHAR 100)"
+    int      ref_id              "Polymorphic link to DOCTOR or PATIENT"
+    boolean  is_active           "Account active flag"
+    datetime created_at          "Account creation timestamp"
+  }
+
+  AUDIT_LOG {
+    int      id          PK  "Auto-increment primary key"
+    int      user_id     FK  "References USER(id)"
+    string   action          "INSERT | UPDATE | DELETE | READ"
+    string   resource        "Table / endpoint affected"
+    int      resource_id     "Row ID of the affected resource"
+    text     details         "Human-readable change summary"
+    string   ip_address      "Client IP address (VARCHAR 45)"
+    datetime created_at      "Event timestamp"
+  }
+
+  %% ─────────────────────────────────────────────
+  %%  RELATIONSHIPS
+  %%
+  %%  Crow's foot symbols used:
+  %%   ||   exactly one (mandatory)
+  %%   o|   zero or one (optional)
+  %%   o{   zero or many (optional many)
+  %%   |{   one or many (mandatory many)
+  %% ─────────────────────────────────────────────
+
+  %% 1 DEPARTMENT employs N DOCTORS  (total on Doctor, partial on Dept)
+  DEPARTMENT ||--o{ DOCTOR       : "employs"
+
+  %% 1 DEPARTMENT assigns N NURSES   (total on Nurse, partial on Dept)
+  DEPARTMENT ||--o{ NURSE        : "assigns"
+
+  %% 1 PATIENT attends 1..N MEDICAL_RECORDs  (total on both sides)
+  PATIENT    ||--|{ MEDICAL_RECORD : "attends"
+
+  %% 1 DOCTOR treats 0..N MEDICAL_RECORDs    (partial on Doctor)
+  DOCTOR     ||--o{ MEDICAL_RECORD : "treats"
+
+  %% 1 MEDICAL_RECORD generates exactly 1 BILL  (identifying rel — both mandatory)
+  MEDICAL_RECORD ||--|| BILL     : "generates"
+
+  %% 1 PATIENT receives 0..N BILLs
+  PATIENT    ||--o{ BILL         : "receives"
+
+  %% 1 USER optionally linked to 1 PATIENT  (polymorphic via ref_id)
+  USER       }o--o| PATIENT      : "has account"
+
+  %% 1 USER writes 0..N AUDIT_LOG entries
+  USER       ||--o{ AUDIT_LOG    : "logs"

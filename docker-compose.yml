@@ -1,0 +1,26 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: nityaos_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: nityaos
+      MYSQL_USER: nityaos_user
+      MYSQL_PASSWORD: StrongPassword123!
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - nityaos_db_data:/var/lib/mysql
+
+  adminer:
+    image: adminer
+    container_name: nityaos_adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  nityaos_db_data:

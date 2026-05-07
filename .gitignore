@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+backend/venv/
+venv/
+.venv/
+
+# Build output
+build/
+dist/
+
+# Caches
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.eslintcache
+
+# Environment and local editor files
+.env
+.env.*
+.DS_Store
+.codex

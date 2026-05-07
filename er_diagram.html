@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NityaOS — ER Diagram (Mermaid)</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030712;--bg2:#0a0f1e;--card:rgba(15,23,42,0.9);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f1f5f9;--muted:#94a3b8;--dim:#475569;
+  --cyan:#00d4ff;--teal:#00f5c3;--violet:#8b5cf6;--amber:#f59e0b;
+  --green:#10b981;--red:#ef4444;
+  --font:'Outfit',ui-sans-serif,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 10%,rgba(0,212,255,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 40% at 85% 85%,rgba(0,245,195,.05) 0%,transparent 50%),
+    var(--bg);
+}
+/* ── grid bg ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:56px 56px;
+}
+.page{max-width:1440px;margin:0 auto;padding:32px 24px 80px;position:relative}
+
+/* ── header ── */
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:32px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.logo{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--cyan),var(--teal));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:900;color:#000;font-size:15px;
+  box-shadow:0 0 28px rgba(0,212,255,.28);
+}
+.hdr-txt h1{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.hdr-txt p{font-size:11px;color:var(--muted);margin-top:3px;font-family:var(--mono);letter-spacing:1.8px}
+.hdr-badges{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.badge{
+  padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.b-cyan  {background:rgba(0,212,255,.12);color:var(--cyan)}
+.b-teal  {background:rgba(0,245,195,.12);color:var(--teal)}
+.b-violet{background:rgba(139,92,246,.12);color:var(--violet)}
+.b-amber {background:rgba(245,158,11,.12);color:var(--amber)}
+
+/* ── info strip ── */
+.info-strip{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;
+  margin-bottom:24px;
+}
+.info-card{
+  padding:16px 18px;border-radius:14px;
+  background:var(--card);border:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.info-card .num{font-size:28px;font-weight:800;letter-spacing:-1px}
+.info-card .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* ── tabs ── */
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:rgba(255,255,255,.03);padding:4px;border-radius:12px;width:fit-content}
+.tab{
+  padding:8px 20px;border-radius:9px;border:none;font-family:var(--font);
+  font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;
+  background:transparent;color:var(--muted);
+}
+.tab.active{background:rgba(0,212,255,.12);color:var(--cyan)}
+.tab:hover:not(.active){background:rgba(255,255,255,.05);color:var(--text)}
+
+/* ── diagram card ── */
+.diagram-card{
+  background:rgba(10,15,30,.92);border:1px solid var(--border);
+  border-radius:20px;overflow:auto;position:relative;
+  min-height:400px;
+}
+.diagram-card .inner{padding:32px 24px;min-width:900px}
+
+/* ── code card ── */
+.code-card{
+  background:rgba(10,15,30,.92);border:1px solid var(--border);
+  border-radius:20px;overflow:hidden;
+}
+.code-toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;border-bottom:1px solid var(--border);
+}
+.code-toolbar span{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.copy-btn{
+  padding:6px 14px;border-radius:8px;border:1px solid var(--border2);
+  background:rgba(255,255,255,.05);color:var(--muted);font-size:12px;
+  cursor:pointer;transition:all .2s;font-family:var(--font);
+}
+.copy-btn:hover{background:rgba(0,212,255,.1);color:var(--cyan);border-color:rgba(0,212,255,.3)}
+.copy-btn.ok{background:rgba(16,185,129,.1);color:var(--green);border-color:rgba(16,185,129,.3)}
+pre{
+  padding:24px;overflow:auto;font-family:var(--mono);font-size:12.5px;
+  line-height:1.7;color:#cbd5e1;margin:0;tab-size:2;
+  max-height:640px;
+}
+/* syntax highlighting (minimal) */
+.kw{color:#00d4ff}     /* keyword / type */
+.pk{color:#f59e0b}     /* PK / FK */
+.rel{color:#00f5c3}    /* relationship label */
+.cm{color:#475569;font-style:italic} /* comment */
+.str{color:#94a3b8}    /* string values */
+
+/* ── key-map legend ── */
+.key-section{margin-top:24px}
+.key-section h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.key-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.key-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:10px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  font-size:12px;color:var(--muted);
+}
+.key-sym{font-family:var(--mono);font-size:13px;font-weight:700;min-width:52px;color:var(--text)}
+
+/* ── mermaid overrides (themed) ── */
+#mmd-render svg{max-width:100%;height:auto}
+.mermaid{font-family:var(--font)!important}
+
+/* ── relationship table ── */
+.rel-table{width:100%;border-collapse:collapse;font-size:13px}
+.rel-table th{
+  padding:10px 14px;text-align:left;font-size:11px;font-weight:600;
+  color:var(--dim);text-transform:uppercase;letter-spacing:.8px;
+  border-bottom:1px solid var(--border);
+}
+.rel-table td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.04)}
+.rel-table tr:hover td{background:rgba(255,255,255,.02)}
+.rel-table .sym{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.rel-table .note{font-size:11px;color:var(--dim);margin-top:2px}
+
+/* spinner */
+.spin{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:380px;gap:14px;color:var(--dim);font-size:13px;
+}
+.spinner{
+  width:36px;height:36px;border:3px solid rgba(0,212,255,.15);
+  border-top-color:var(--cyan);border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ── -->
+  <div class="hdr">
+    <div class="logo">N+</div>
+    <div class="hdr-txt">
+      <h1>NityaOS — Entity-Relationship Diagram</h1>
+      <p>HOSPITAL MANAGEMENT SYSTEM · MERMAID ERD · MYSQL 8</p>
+    </div>
+    <div class="hdr-badges">
+      <span class="badge b-cyan">8 Entities</span>
+      <span class="badge b-teal">8 Relationships</span>
+      <span class="badge b-violet">32 Attributes</span>
+      <span class="badge b-amber">Mermaid v11</span>
+    </div>
+  </div>
+
+  <!-- ── Stats strip ── -->
+  <div class="info-strip">
+    <div class="info-card"><div class="num" style="color:var(--cyan)">8</div><div class="lbl">Entity Sets</div></div>
+    <div class="info-card"><div class="num" style="color:var(--teal)">8</div><div class="lbl">Relationships</div></div>
+    <div class="info-card"><div class="num" style="color:var(--violet)">32</div><div class="lbl">Attributes</div></div>
+    <div class="info-card"><div class="num" style="color:var(--amber)">6</div><div class="lbl">Foreign Keys</div></div>
+    <div class="info-card"><div class="num" style="color:var(--green)">2</div><div class="lbl">Triggers</div></div>
+    <div class="info-card"><div class="num" style="color:var(--red)">3</div><div class="lbl">DB Views</div></div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('diagram',this)">⬡ ER Diagram</button>
+    <button class="tab"        onclick="showTab('code',this)">◈ Mermaid Code</button>
+    <button class="tab"        onclick="showTab('legend',this)">≡ Notation Guide</button>
+  </div>
+
+  <!-- ── Tab: Diagram ── -->
+  <div id="tab-diagram">
+    <div class="diagram-card">
+      <div class="inner" id="mmd-render">
+        <div class="spin" id="spin"><div class="spinner"></div>Rendering ER diagram…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tab: Code ── -->
+  <div id="tab-code" style="display:none">
+    <div class="code-card">
+      <div class="code-toolbar">
+        <span>er_diagram.mmd — Mermaid erDiagram syntax</span>
+        <button class="copy-btn" id="copyBtn" onclick="copyCode()">Copy code</button>
+      </div>
+      <pre id="code-block"></pre>
+    </div>
+  </div>
+
+  <!-- ── Tab: Legend ── -->
+  <div id="tab-legend" style="display:none">
+    <div class="diagram-card">
+      <div class="inner">
+
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:20px">Crow's Foot Notation — Relationship Cardinalities</h3>
+
+        <table class="rel-table" style="margin-bottom:32px">
+          <thead>
+            <tr><th>Symbol</th><th>Meaning</th><th>Used in NityaOS</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="sym">||--||</span></td>
+              <td>One and only one ↔ One and only one<br><span class="note">Both ends mandatory, exactly 1:1</span></td>
+              <td>MEDICAL_RECORD generates BILL</td>
+            </tr>
+            <tr>
+              <td><span class="sym">||--|{</span></td>
+              <td>One ↔ One or many<br><span class="note">Left mandatory, right mandatory many (1:N+)</span></td>
+              <td>PATIENT attends MEDICAL_RECORD</td>
+            </tr>
+            <tr>
+              <td><span class="sym">||--o{</span></td>
+              <td>One ↔ Zero or many<br><span class="note">Left mandatory, right optional many (1:0..N)</span></td>
+              <td>DEPARTMENT employs DOCTOR<br>DEPARTMENT assigns NURSE<br>DOCTOR treats MEDICAL_RECORD<br>PATIENT receives BILL<br>USER logs AUDIT_LOG</td>
+            </tr>
+            <tr>
+              <td><span class="sym">}o--o|</span></td>
+              <td>Zero or many ↔ Zero or one<br><span class="note">Both sides optional (polymorphic link)</span></td>
+              <td>USER has account → PATIENT</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:20px">Attribute Conventions</h3>
+
+        <div class="key-grid" style="margin-bottom:32px">
+          <div class="key-item"><span class="key-sym">PK</span>Primary key — unique row identifier</div>
+          <div class="key-item"><span class="key-sym">FK</span>Foreign key — references another table</div>
+          <div class="key-item"><span class="key-sym">int</span>Integer column (MySQL INT)</div>
+          <div class="key-item"><span class="key-sym">string</span>VARCHAR with specified length</div>
+          <div class="key-item"><span class="key-sym">text</span>Unbounded text (MySQL TEXT)</div>
+          <div class="key-item"><span class="key-sym">float</span>Decimal number (MySQL DECIMAL 10,2)</div>
+          <div class="key-item"><span class="key-sym">date</span>Date only — no time (MySQL DATE)</div>
+          <div class="key-item"><span class="key-sym">datetime</span>Full timestamp (MySQL DATETIME)</div>
+          <div class="key-item"><span class="key-sym">boolean</span>True/false flag (MySQL TINYINT 1)</div>
+        </div>
+
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:20px">Entity Summary</h3>
+        <table class="rel-table">
+          <thead><tr><th>#</th><th>Entity</th><th>Type</th><th>Primary Key</th><th>Foreign Keys</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>DEPARTMENT</strong></td><td><span class="badge b-cyan" style="font-size:10px">Strong</span></td><td>id</td><td>—</td><td>Root of staff hierarchy</td></tr>
+            <tr><td>2</td><td><strong>PATIENT</strong></td><td><span class="badge b-cyan" style="font-size:10px">Strong</span></td><td>id</td><td>—</td><td>Core demographic entity</td></tr>
+            <tr><td>3</td><td><strong>DOCTOR</strong></td><td><span class="badge b-cyan" style="font-size:10px">Strong</span></td><td>id</td><td>department_id</td><td>Belongs to department</td></tr>
+            <tr><td>4</td><td><strong>NURSE</strong></td><td><span class="badge b-cyan" style="font-size:10px">Strong</span></td><td>id</td><td>department_id</td><td>Shift-based assignment</td></tr>
+            <tr><td>5</td><td><strong>MEDICAL_RECORD</strong></td><td><span class="badge b-teal" style="font-size:10px">Hub</span></td><td>id</td><td>patient_id, doctor_id</td><td>Central linking entity</td></tr>
+            <tr><td>6</td><td><strong>BILL</strong></td><td><span class="badge b-violet" style="font-size:10px">Weak</span></td><td>id</td><td>patient_id, record_id</td><td>Identifying rel with MedRecord</td></tr>
+            <tr><td>7</td><td><strong>USER</strong></td><td><span class="badge b-cyan" style="font-size:10px">Strong</span></td><td>id</td><td>ref_id (poly)</td><td>Auth accounts; role-based</td></tr>
+            <tr><td>8</td><td><strong>AUDIT_LOG</strong></td><td><span class="badge b-amber" style="font-size:10px">Dependent</span></td><td>id</td><td>user_id</td><td>Written by MySQL trigger</td></tr>
+          </tbody>
+        </table>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+
+const MMD = `%%{
+  init: {
+    "theme": "base",
+    "themeVariables": {
+      "primaryColor":        "#0f172a",
+      "primaryTextColor":    "#f1f5f9",
+      "primaryBorderColor":  "#00d4ff",
+      "lineColor":           "#475569",
+      "secondaryColor":      "#0a0f1e",
+      "tertiaryColor":       "#0a0f1e",
+      "edgeLabelBackground": "#0a0f1e",
+      "background":          "#030712",
+      "fontSize":            "14px",
+      "fontFamily":          "Outfit, ui-sans-serif, sans-serif"
+    }
+  }
+}%%
+
+erDiagram
+
+  DEPARTMENT {
+    int      id           PK  "Auto-increment primary key"
+    string   name             "Unique department name (VARCHAR 100)"
+    string   description      "Short description (VARCHAR 255)"
+    int      bed_capacity     "Total beds available"
+    int      occupied_beds    "Beds currently in use"
+    datetime created_at       "Timestamp of creation"
+  }
+
+  PATIENT {
+    int      id           PK  "Auto-increment primary key"
+    string   name             "Full name (VARCHAR 100, NOT NULL)"
+    string   gender           "Male / Female / Other"
+    int      age              "Age in years"
+    string   phone            "Contact number (VARCHAR 15)"
+    string   email            "Email address (VARCHAR 100)"
+    text     address          "Full postal address"
+    string   blood_group      "ABO+Rh group (VARCHAR 5)"
+    datetime created_at       "Registration timestamp"
+  }
+
+  DOCTOR {
+    int      id           PK  "Auto-increment primary key"
+    string   name             "Full name (VARCHAR 100, NOT NULL)"
+    string   gender           "Male / Female / Other"
+    int      age              "Age in years"
+    string   phone            "Contact number (VARCHAR 15)"
+    string   email            "Email address (VARCHAR 100)"
+    string   specialist       "Medical specialisation (VARCHAR 100)"
+    int      experience       "Years of experience"
+    int      department_id FK "References DEPARTMENT(id)"
+    string   status           "active / inactive"
+    datetime created_at       "Record creation timestamp"
+  }
+
+  NURSE {
+    int      id           PK  "Auto-increment primary key"
+    string   name             "Full name (VARCHAR 100, NOT NULL)"
+    string   gender           "Male / Female / Other"
+    int      age              "Age in years"
+    string   phone            "Contact number (VARCHAR 15)"
+    int      department_id FK "References DEPARTMENT(id)"
+    string   shift            "Morning / Evening / Night"
+    string   status           "active / inactive"
+    datetime created_at       "Record creation timestamp"
+  }
+
+  MEDICAL_RECORD {
+    int      id           PK  "Auto-increment primary key"
+    int      patient_id   FK  "References PATIENT(id)"
+    int      doctor_id    FK  "References DOCTOR(id)"
+    string   care_level       "OPD | IPD | Pathology | Scans"
+    text     diagnosis        "Primary clinical diagnosis"
+    text     medicine         "Prescribed medications"
+    text     prescription     "Detailed prescription notes"
+    date     visit_date       "Date of visit / admission"
+    string   status           "active / completed"
+    datetime created_at       "Record creation timestamp"
+  }
+
+  BILL {
+    int      id               PK  "Auto-increment primary key"
+    int      patient_id       FK  "References PATIENT(id)"
+    int      record_id        FK  "References MEDICAL_RECORD(id)"
+    float    consultation_fee     "Doctor consultation charge"
+    float    medicine_cost        "Pharmacy / medicine charge"
+    float    procedure_cost       "Surgery / procedure charge"
+    float    room_charges         "Ward / room daily charge"
+    float    lab_charges          "Pathology / scan lab charge"
+    float    total_amount         "Sum of all charges (trigger-computed)"
+    float    paid_amount          "Amount paid so far"
+    string   status               "pending | partial | paid"
+    datetime created_at           "Bill generation timestamp"
+  }
+
+  USER {
+    int      id              PK  "Auto-increment primary key"
+    string   username            "Unique login handle (VARCHAR 50)"
+    string   email               "Unique email (VARCHAR 100)"
+    string   hashed_password     "bcrypt hash (VARCHAR 255)"
+    string   role                "admin | doctor | nurse | patient"
+    string   name                "Display name (VARCHAR 100)"
+    int      ref_id              "Polymorphic link to DOCTOR or PATIENT"
+    boolean  is_active           "Account active flag"
+    datetime created_at          "Account creation timestamp"
+  }
+
+  AUDIT_LOG {
+    int      id          PK  "Auto-increment primary key"
+    int      user_id     FK  "References USER(id)"
+    string   action          "INSERT | UPDATE | DELETE | READ"
+    string   resource        "Table / endpoint affected"
+    int      resource_id     "Row ID of the affected resource"
+    text     details         "Human-readable change summary"
+    string   ip_address      "Client IP address (VARCHAR 45)"
+    datetime created_at      "Event timestamp"
+  }
+
+  DEPARTMENT    ||--o{ DOCTOR         : "employs"
+  DEPARTMENT    ||--o{ NURSE          : "assigns"
+  PATIENT       ||--|{ MEDICAL_RECORD : "attends"
+  DOCTOR        ||--o{ MEDICAL_RECORD : "treats"
+  MEDICAL_RECORD ||--|| BILL          : "generates"
+  PATIENT       ||--o{ BILL          : "receives"
+  USER          }o--o| PATIENT        : "has account"
+  USER          ||--o{ AUDIT_LOG      : "logs"`;
+
+// Populate code tab with syntax-highlighted version
+const rawLines = MMD.split('\n');
+const highlighted = rawLines.map(line => {
+  let l = line
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // Comments
+  if(l.trim().startsWith('%%')) return `<span class="cm">${l}</span>`;
+
+  // Relationship lines
+  if(/\|\|--|/.test(l) || /}o--/.test(l) || /--o\|/.test(l)) {
+    l = l.replace(/(".*?")/g, '<span class="rel">$1</span>');
+    return `<span style="color:#e2e8f0">${l}</span>`;
+  }
+
+  // Entity blocks — keyword
+  l = l.replace(/\b(erDiagram|PK|FK)\b/g,'<span class="pk">$1</span>');
+  l = l.replace(/\b(int|string|text|float|date|datetime|boolean)\b/g,'<span class="kw">$1</span>');
+  l = l.replace(/(".*?")/g,'<span class="str">$1</span>');
+
+  // Entity names (all caps words)
+  l = l.replace(/\b([A-Z_]{3,})\b/g,'<span style="color:#f1f5f9;font-weight:600">$1</span>');
+
+  return l;
+}).join('\n');
+
+document.getElementById('code-block').innerHTML = highlighted;
+
+// Store raw code for copy
+window._rawMmd = MMD;
+
+// Render mermaid
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: 'Outfit, ui-sans-serif, sans-serif',
+  themeVariables: {
+    darkMode: true,
+    primaryColor:        '#0f172a',
+    primaryTextColor:    '#f1f5f9',
+    primaryBorderColor:  '#00d4ff',
+    lineColor:           '#475569',
+    secondaryColor:      '#0a0f1e',
+    tertiaryColor:       '#0a0f1e',
+    edgeLabelBackground: '#0a0f1e',
+    background:          '#030712',
+    fontSize:            '13px',
+  },
+  er: { diagramPadding: 30, layoutDirection: 'TB', minEntityWidth: 100, minEntityHeight: 75, entityPadding: 15, useMaxWidth: true }
+});
+
+try {
+  const { svg } = await mermaid.render('erd-svg', MMD);
+  const wrap = document.getElementById('mmd-render');
+  wrap.innerHTML = svg;
+
+  // Style entity boxes with rounded corners
+  wrap.querySelectorAll('.er.entityBox').forEach(el => {
+    el.setAttribute('rx', '8'); el.setAttribute('ry', '8');
+  });
+} catch(e) {
+  document.getElementById('mmd-render').innerHTML =
+    `<div class="spin" style="color:#ef4444">
+       <div>⚠ Render error — open in a browser with internet access for Mermaid CDN</div>
+       <div style="font-size:11px;margin-top:8px">${e.message}</div>
+     </div>`;
+}
+document.getElementById('spin')?.remove();
+</script>
+
+<script>
+function showTab(id, btn) {
+  ['diagram','code','legend'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === id ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function copyCode() {
+  const code = window._rawMmd || document.getElementById('code-block').innerText;
+  try {
+    await navigator.clipboard.writeText(code);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copy code'; btn.classList.remove('ok'); }, 2200);
+  } catch {}
+}
+</script>
+</body>
+</html>
