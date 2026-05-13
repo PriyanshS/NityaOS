@@ -1,180 +1,218 @@
-# 🏥 NityaOS — Hospital Operating System
+# NityaOS
 
-A full-stack Hospital Management System — **Python FastAPI + MySQL + React 18**.
+NityaOS is a full-stack hospital management system built with FastAPI, MySQL, and React. It brings patient records, departments, doctors, nurses, billing, dashboards, and role-based access into one web application.
 
----
+The project is designed as a practical hospital operating system prototype with a relational database model, seeded demo data, interactive API documentation, and a polished React dashboard.
 
-## 📁 Project Structure
+## Features
 
-```
+- Patient 360 view with demographics, diagnoses, medication, care level, and timeline data
+- Department dashboards with bed capacity and occupancy insights
+- Doctor, nurse, patient, medical record, and billing management
+- JWT authentication with admin, doctor, and patient roles
+- Global search command palette with `Ctrl+K` / `Cmd+K`
+- Auto-billing and audit logging backed by MySQL triggers
+- Interactive FastAPI docs through Swagger UI
+- React dashboard with routing, Redux state, charts, and responsive UI components
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18, React Router, Redux Toolkit, Axios, Recharts, Framer Motion |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | MySQL 8, SQLAlchemy, PyMySQL |
+| Auth | JWT, python-jose, passlib, bcrypt |
+| Tooling | Docker Compose, Adminer, npm, Python venv |
+
+## Project Structure
+
+```text
 nityaos/
 ├── backend/
-│   ├── main.py                 # FastAPI app entry point
-│   ├── database.py             # MySQL engine (PyMySQL + SQLAlchemy)
-│   ├── models.py               # ORM models (7 tables)
-│   ├── auth_utils.py           # JWT + bcrypt
-│   ├── routers/                # 8 API route files
-│   ├── mysql_setup.sql         # Run this in MySQL Workbench first!
-│   ├── .env                    # ← YOUR credentials go here
-│   ├── .env.example            # Template (safe to commit)
-│   └── requirements.txt
-│
-└── frontend/
-    ├── src/
-    │   ├── pages/              # 8 pages (Login, Dashboard, Patients 360…)
-    │   ├── components/         # Sidebar, Topbar, GlobalSearch, UI kit
-    │   ├── store/              # Redux Toolkit
-    │   └── api/                # Axios client
-    └── package.json
+│   ├── main.py                  # FastAPI application entry point
+│   ├── database.py              # SQLAlchemy engine and DB session setup
+│   ├── models.py                # ORM models
+│   ├── auth_utils.py            # Password hashing and JWT helpers
+│   ├── routers/                 # API route modules
+│   ├── mysql_setup.sql          # Schema, views, triggers, and seed data
+│   ├── reset_db_and_seed.py     # Database reset/seed helper
+│   ├── requirements.txt         # Python dependencies
+│   └── .env.example             # Backend environment template
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/                 # Axios API client
+│   │   ├── components/          # Layout and shared UI components
+│   │   ├── pages/               # App screens
+│   │   └── store/               # Redux store
+│   └── package.json
+├── database_documentation.md    # Database schema notes and ER diagram
+├── docker-compose.yml           # MySQL and Adminer services
+├── er_diagram.html              # ER diagram preview
+├── run.sh                       # Linux all-in-one launcher
+├── start-all.sh                 # Linux backend/frontend launcher
+└── start-all.bat                # Windows backend/frontend launcher
 ```
 
----
+## Quick Start
 
-### 🐳 Docker & One-Click Run (Recommended)
+### Prerequisites
 
-The easiest way to start everything (Database, Backend, and Frontend):
+- Python 3.10+
+- Node.js 18+
+- npm
+- Docker and Docker Compose
+
+### Run Everything
+
+Create the backend environment file first:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+If you are using the provided Docker Compose database, set these values in `backend/.env`:
+
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=nityaos_user
+DB_PASSWORD=StrongPassword123!
+DB_NAME=nityaos
+```
+
+Then start the application:
 
 ```bash
 chmod +x run.sh
 ./run.sh
 ```
 
-This script:
-1. Starts **MySQL** and **Adminer** via Docker.
-2. Automatically handles virtual environments and dependencies.
-3. Launches both the Backend and Frontend concurrently.
+This starts:
 
----
+| Service | URL |
+| --- | --- |
+| Frontend | http://localhost:3002 |
+| Backend API | http://localhost:8000 |
+| Swagger API Docs | http://localhost:8000/docs |
+| Adminer | http://localhost:8080 |
 
-### 🖥️ Desktop Launcher (Linux)
-You can now launch NityaOS directly from your application menu! Look for the **NityaOS** icon in your program list. 
+## Manual Setup
 
-*If it doesn't appear immediately, you can run:*
-```bash
-./launch_nityaos.sh
-```
-This will start the services and open the browser automatically.
+### 1. Start MySQL
 
----
-
-### Manual Setup
-
-#### Step 1 — Database (Docker)
-Ensure Docker is running, then start the database:
 ```bash
 docker compose up -d
 ```
-*Direct access via Adminer: [http://localhost:8080](http://localhost:8080)*
 
-#### Step 2 — Start the Backend
+The Docker database uses the values defined in `docker-compose.yml`:
+
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=nityaos_user
+DB_PASSWORD=StrongPassword123!
+DB_NAME=nityaos
+```
+
+Adminer is available at http://localhost:8080.
+
+### 2. Configure the Backend
+
 ```bash
 cd backend
-python -m venv venv
+cp .env.example .env
+```
+
+Update `backend/.env` with your local MySQL credentials. If you are using the provided Docker Compose database, use the values shown above.
+
+### 3. Install and Run the Backend
+
+```bash
+cd backend
+python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 python main.py
 ```
-Backend: **http://localhost:8000** | Swagger: **/docs**
 
-#### Step 3 — Start the Frontend
+The API runs at http://localhost:8000.
+
+### 4. Install and Run the Frontend
+
+In a second terminal:
+
 ```bash
 cd frontend
 npm install --legacy-peer-deps
-npm start
+PORT=3002 npm start
 ```
-App: **http://localhost:3002**
 
----
+The app runs at http://localhost:3002.
 
-## 🔑 Demo Login Credentials
+## Demo Accounts
 
 | Role | Username | Password |
-|------|----------|----------|
-| **Admin** | `admin` | `admin123` |
-| **Doctor** | `drArjun` | `doctor123` |
-| **Patient** | `patient1` | `patient123` |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| Doctor | `drArjun` | `doctor123` |
+| Patient | `patient1` | `patient123` |
 
----
-
-## 🗄️ MySQL Schema
-
-### Tables
-
-| Table | Description |
-|-------|-------------|
-| `departments` | Hospital departments (Cardiology, Neurology…) |
-| `patients` | Patient demographics |
-| `doctors` | Doctor profiles linked to departments |
-| `nurses` | Nursing staff with shift assignments |
-| `medical_records` | The hub — links patients ↔ doctors, stores diagnosis/prescriptions |
-| `bills` | Financial records linked to medical records |
-| `users` | Auth accounts (admin / doctor / patient roles) |
-| `audit_logs` | Every INSERT/UPDATE action logged automatically |
-
-### Views (browse in Workbench)
-
-```sql
-SELECT * FROM v_patient_summary;        -- Patients with visit & billing totals
-SELECT * FROM v_department_occupancy;   -- Bed occupancy % per department
-SELECT * FROM v_revenue_summary;        -- Hospital-wide revenue snapshot
-```
-
-### Triggers
-
-| Trigger | Table | What it does |
-|---------|-------|--------------|
-| `trg_bill_auto_total` | `bills` BEFORE INSERT | Auto-calculates `total_amount` and sets `status` |
-| `trg_audit_record_insert` | `medical_records` AFTER INSERT | Writes to `audit_logs` |
-
----
-
-## 🌐 API Endpoints
+## API Overview
 
 | Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/login` | Login → JWT token |
-| POST | `/api/auth/register` | Register new user (Admin only) |
-| GET | `/api/dashboard/stats` | Analytics summary |
-| GET | `/api/dashboard/search?q=` | Global search |
-| GET / POST | `/api/patients/` | List / create patients |
-| GET / PUT / DELETE | `/api/patients/{id}` | Patient CRUD |
-| GET | `/api/patients/{id}/timeline` | Medical timeline |
-| GET / POST | `/api/doctors/` | Doctors |
-| GET / POST | `/api/nurses/` | Nurses |
-| GET / POST | `/api/departments/` | Departments |
-| GET / POST | `/api/records/` | Medical records |
-| GET / POST | `/api/bills/` | Billing |
-| PATCH | `/api/bills/{id}/pay` | Record payment |
+| --- | --- | --- |
+| `POST` | `/api/auth/login` | Authenticate and receive a JWT |
+| `POST` | `/api/auth/register` | Register a user account |
+| `GET` | `/api/dashboard/stats` | Dashboard statistics |
+| `GET` | `/api/dashboard/search?q=` | Global search |
+| `GET`, `POST` | `/api/patients/` | List or create patients |
+| `GET`, `PUT`, `DELETE` | `/api/patients/{id}` | Read, update, or delete a patient |
+| `GET` | `/api/patients/{id}/timeline` | Patient medical timeline |
+| `GET`, `POST` | `/api/doctors/` | List or create doctors |
+| `GET`, `POST` | `/api/nurses/` | List or create nurses |
+| `GET`, `POST` | `/api/departments/` | List or create departments |
+| `GET`, `POST` | `/api/records/` | List or create medical records |
+| `GET`, `POST` | `/api/bills/` | List or create bills |
+| `PATCH` | `/api/bills/{id}/pay` | Record a bill payment |
 
-Full interactive docs at **http://localhost:8000/docs**
+For the complete interactive API reference, open http://localhost:8000/docs after starting the backend.
 
----
+## Database
 
-## ✨ Features
+NityaOS uses a MySQL schema with core hospital entities and operational reporting helpers.
 
-- **Patient 360 View** — 3-column layout: demographics · diagnosis + care level · medications
-- **Smart Medical Timeline** — chronological health journey with colour-coded care levels
-- **Departmental Heatmap** — real-time bed occupancy bars per department
-- **Global Search** — ⌘K / Ctrl+K command palette
-- **Auto-Billing** — bills generated on record creation; MySQL trigger keeps totals consistent
-- **User Registration** — Admins can create linked accounts for staff and patients
-- **Role-Based Access** — Specialized views for Admin, Doctor, and Patient roles
-- **JWT Auth** — Secure session management
-- **Glassmorphism UI** — dark translucent design, Outfit + Space Mono fonts
+| Table | Purpose |
+| --- | --- |
+| `departments` | Department metadata and bed occupancy |
+| `patients` | Patient demographics and contact details |
+| `doctors` | Doctor profiles and department assignments |
+| `nurses` | Nursing staff and shifts |
+| `medical_records` | Visits, diagnosis, medicine, care level, and prescriptions |
+| `bills` | Billing totals, payments, and status |
+| `users` | Login accounts and roles |
+| `audit_logs` | Database action history |
 
----
+The schema also includes views for patient summaries, department occupancy, and revenue reporting, plus triggers for bill total calculation and audit logging. See [database_documentation.md](database_documentation.md) for the ER diagram and table-level details.
 
-## 🛠️ Tech Stack
+## Useful Scripts
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React 18, React Router 6, Redux Toolkit, Recharts |
-| Backend | Python FastAPI (async) |
-| ORM | SQLAlchemy 2.0 |
-| Database | **MySQL 8 / MariaDB** via PyMySQL |
-| Auth | JWT (python-jose) + bcrypt (passlib) |
-| Config | python-dotenv |
+| Script | Purpose |
+| --- | --- |
+| `./run.sh` | Starts MySQL, Adminer, backend, and frontend |
+| `./start-all.sh` | Starts backend and frontend |
+| `./launch_nityaos.sh` | Linux desktop-style launcher |
+| `start-all.bat` | Windows backend/frontend launcher |
+| `backend/reset_db_and_seed.py` | Resets and seeds the database |
 
----
+## Development Notes
 
-*NityaOS — purpose-built for seamless data flow between patients, staff, and administration.*
+- Keep secrets in `backend/.env`; use `backend/.env.example` as the committed template.
+- The frontend proxies API requests to `http://localhost:8000` during development.
+- The default frontend port used by the launcher scripts is `3002`.
+- Run database setup from `backend/mysql_setup.sql` if you are preparing MySQL manually instead of using the reset/seed helper.
+
+## License
+
+No license file is currently included. Add one before publishing if you want to define reuse permissions for the project.
